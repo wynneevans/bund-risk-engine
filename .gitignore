@@ -1,3 +1,10 @@
+# Ignore
+data/raw/
+build/
+.venv/
+__pycache__/
+
+
 # Prerequisites
 *.d
 
