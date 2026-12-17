@@ -1,18 +1,12 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
-#include <catch2/generators/catch_generators.hpp>
 #include "bund/bond.hpp"
 
 #include <chrono>
+#include <stdexcept>
 
 using namespace std::chrono;
 using Catch::Matchers::WithinAbs;
-
-//Settle on a coupon date (15 Feb 2027)	That coupon is excluded; 3 flows ✓
-//Settle the day before maturity	Just 102.5 ✓
-//Settle at maturity	Empty list ✓
-//Settle after maturity	Throws, as you chose ✓
-//Maturity of 30 Feb 2030	Throws ✓
 
 
 TEST_CASE("worked example") {
@@ -29,5 +23,34 @@ TEST_CASE("worked example") {
 
     CHECK_THAT(flows[3].amount, WithinAbs(102.5, 1e-12));
     CHECK(flows[3].date == 2030y / February / 15);
-    
+}
+
+TEST_CASE("settle on a coupon date") {
+    const bund::Bond bond(0.025, 2030y / February / 15);
+    const auto flows = bond.cash_flows(2027y / February / 15);
+    REQUIRE(flows.size() == 3);
+    CHECK(flows[0].date == 2028y / February / 15); 
+}
+
+TEST_CASE("settle on a day before maturity date") {
+    const bund::Bond bond(0.025, 2030y / February / 15);
+    const auto flows = bond.cash_flows(2030y / February / 14);
+    REQUIRE(flows.size() == 1); 
+    REQUIRE_THAT(flows[0].amount, WithinAbs(102.5, 1e-12));
+}
+
+TEST_CASE("settle on maturity date") {
+    const bund::Bond bond(0.025, 2030y / February / 15);
+    const auto flows = bond.cash_flows(2030y / February / 15);
+    REQUIRE(flows.empty()); 
+}
+
+TEST_CASE("settle after maturity date") {
+    const bund::Bond bond(0.025, 2030y / February / 15);
+    REQUIRE_THROWS_AS(bond.cash_flows(2031y / December / 17), std::invalid_argument); 
+}
+
+TEST_CASE("invalid bond input throws") {
+    REQUIRE_THROWS_AS(bund::Bond(0.025, 2030y / February / 30), std::invalid_argument);
+    REQUIRE_THROWS_AS(bund::Bond(-0.025, 2030y / February / 15), std::invalid_argument);
 }

@@ -3,6 +3,8 @@
 #include <catch2/generators/catch_generators.hpp>
 #include "bund/curve.hpp"
 
+#include <stdexcept>
+
 using Catch::Matchers::WithinAbs;
 
 namespace {
