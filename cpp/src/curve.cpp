@@ -27,7 +27,7 @@ namespace bund {
         if (tau2 <= 0)  {
             throw std::invalid_argument("tau2 zero or negative");
         }
-    };
+    }
 
     double Curve::zero_rate(double t) const {
         return params_.b0 
